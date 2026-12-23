@@ -16,7 +16,7 @@ implementation, and the count GAP-ANALYSIS.md gives of the AIP-SPEC.md §4.2 nam
 reference implementation reserves.
 
 The draft sync cases run on small CHANGELOG and README texts built here, so
-they do not depend on the repository's current pairing. Two cases read the specification as of
+they do not depend on the repository's current pairing. Three cases read the specification as of
 the commit that made the paired draft and are skipped where git or that history is missing, or
 fail there where CI is set to a value other than an empty string, 0 or false (in any letter case
 or with surrounding spaces), so a CI run needs git and a full clone.
@@ -723,26 +723,27 @@ def part_name(heading: str) -> str:
     return heading.split(":", 1)[0].strip()
 
 
-def spec_parts(spec: str) -> dict[str, str]:
+def spec_parts(spec: str, depth: int = 3, blank: bool = False) -> dict[str, str]:
     """Split the specification into named parts and return the text of each, without blank lines.
 
     Above the abstract a part is a line that opens with a bold label, named by that label in
     lower case ("version", "naming note"); the other lines there are the part "title". From the
     abstract on a part is a "## " or "### " section named by part_name, and a deeper heading
-    stays in its "### " section.
+    stays in its "### " section. With depth 4 a "#### " section is a part too ("§5.1.4"), and
+    with blank the blank lines are kept.
     """
     parts: dict[str, list[str]] = {}
     name, front, fenced = "title", True, False
     for line in spec.splitlines():
         if line.startswith("```"):
             fenced = not fenced
-        heading = None if fenced else re.match(r"#{2,3} (.+)", line)
+        heading = None if fenced else re.match(r"#{2,%d} (.+)" % depth, line)
         if heading and (not front or heading.group(1) == "Abstract"):
             name, front = part_name(heading.group(1)), False
         elif front:
             label = FRONT_LABEL.match(line)
             name = label.group(1).lower() if label else "title"
-        if line.strip():
+        if line.strip() or blank:
             parts.setdefault(name, []).append(line)
     return {name: "\n".join(lines) for name, lines in parts.items()}
 
@@ -777,6 +778,62 @@ def row_section(cell: str) -> str:
     numbered = re.match(r"§\d+(?:\.\d+)*", cell)
     return numbered.group(0) if numbered else cell
 
+
+QUOTED = re.compile(r'"[^"]*"')
+# A line that opens a list item, a table row or a block quote starts a text of its own.
+BLOCK_START = re.compile(r"\s*(?:[-*+] |\d+\. |\||> )")
+
+
+def stated_keywords(text: str) -> set[str]:
+    """Return the BCP 14 keywords text carries, each with single spaces: "MUST NOT" is not "MUST"."""
+    return {" ".join(match.group(0).split()) for match in check_draft_sync.BCP14_KEYWORD.finditer(text)}
+
+
+def keyword_sentences(spec: str) -> list[tuple[str, str, str]]:
+    """Return (section, keyword, sentence) for each BCP 14 keyword a sentence of the specification carries.
+
+    A section is a part of spec_parts at depth 4, so a sentence of "#### 5.1.4" is in "§5.1.4". A
+    sentence is read with its whitespace collapsed, and ends at a full stop, question mark or
+    exclamation mark that whitespace follows, at a blank line, a heading or a fenced block, or
+    where a list item, table row or block quote starts. A heading and the text in a fenced block
+    are left out, and so is a keyword between double quotation marks, which the specification
+    quotes and does not state ("the names within an object SHOULD be unique", from RFC 8259).
+    """
+    found = []
+    for section, text in spec_parts(spec, depth=4, blank=True).items():
+        texts: list[list[str]] = []
+        fenced, joins = False, False  # joins: the line continues the text before it
+        for line in text.splitlines():
+            if line.startswith("```"):
+                fenced, joins = not fenced, False
+            elif fenced or not line.strip() or line.startswith("#"):
+                joins = False
+            elif joins and not BLOCK_START.match(line):
+                texts[-1].append(line)
+            else:
+                texts.append([line])
+                joins = True
+        for lines in texts:
+            for sentence in SENTENCE_END.split(" ".join(" ".join(lines).split())):
+                for keyword in sorted(stated_keywords(QUOTED.sub("", sentence))):
+                    found.append((section, keyword, sentence))
+    return found
+
+
+def new_keywords(before: str, after: str) -> list[tuple[str, str, str]]:
+    """Return (section, keyword, sentence) for each keyword of after in a sentence that before does not have."""
+    had = {sentence for _, _, sentence in keyword_sentences(before)}
+    return [found for found in keyword_sentences(after) if found[2] not in had]
+
+
+# What this specification says and draft-fane-opena2a-aip-04 does not, by the part that says it:
+# a phrase of that part which an item naming the part repeats while the paired draft lacks it.
+SAID_ONLY_HERE = (
+    ("§3.1", "MAY instead assign"),
+    ("§5.1.4", "MUST NOT emit"),
+    ("§5.1.5", "an untrusted issuer"),
+    ("naming note", "docs/naming-and-prior-art.md"),
+)
 
 NO_COUNTERPART = "have no counterpart"
 SPEC_SECTION = re.compile(r"(#{2,4}) (?:\d+(?:\.\d+)*\.?|Appendix [A-Z]:|[A-Z]\.\d+) +(.+?)\s*$")
@@ -1068,6 +1125,34 @@ class InternetDraftLists(unittest.TestCase):
         self.assertEqual(changed_a1_rows(before, after), ["§6 Trust", "Local verify"])
         self.assertEqual([row_section(cell) for cell in ("§6 Trust", "Local verify")], ["§6", "Local verify"])
 
+    def test_keywords_are_read_by_section_and_sentence(self):
+        spec = PARTS_SPEC.replace(
+            "A key.",
+            "A key MUST be kept. RFC 8259 says names \"SHOULD be unique\".\n\n- An agent MUST NOT\n  share it\n- A copy MAY exist",
+        ).replace("## not a heading", "A key SHALL be shown.")
+        found = keyword_sentences(spec.replace("#### 3.1.1 Example", "#### 3.1.1 Example\n\nIt SHOULD be short."))
+        self.assertEqual(
+            found,
+            [
+                ("§3.1", "MUST", "A key MUST be kept."),
+                ("§3.1", "MUST NOT", "- An agent MUST NOT share it"),
+                ("§3.1", "MAY", "- A copy MAY exist"),
+                ("§3.1.1", "SHOULD", "It SHOULD be short."),
+            ],
+        )
+        self.assertEqual(stated_keywords("It MUST\n  NOT be sent, and it MAY be kept."), {"MUST NOT", "MAY"})
+
+    def test_new_keywords_are_those_of_a_sentence_the_earlier_text_lacks(self):
+        before = PARTS_SPEC.replace("A key.", "A key MUST be kept. It MUST NEVER be sent.")
+        after = before.replace("It MUST NEVER be sent.", "It MUST NOT be sent. A provider MAY assign another.")
+        self.assertEqual(
+            new_keywords(before, after),
+            [("§3.1", "MUST NOT", "It MUST NOT be sent."), ("§3.1", "MAY", "A provider MAY assign another.")],
+        )
+        # The same sentence under another heading, or wrapped at another word, is not new.
+        moved = before.replace("A key MUST be kept. ", "").replace("Types.", "A key MUST\nbe kept.")
+        self.assertEqual(new_keywords(before, moved), [])
+
     def draft_then_and_now(self) -> tuple[str, str, str, list[str]]:
         """Return the paired draft, AIP-SPEC.md when it was made, AIP-SPEC.md now and the notes page change items."""
         spec = check_draft_sync.SPEC.read_text(encoding="utf-8")
@@ -1096,6 +1181,41 @@ class InternetDraftLists(unittest.TestCase):
             if not any(names_part(item, "Appendix A.1") and names_part(item, row_section(cell)) for item in items)
         ]
         self.assertEqual(unnamed, [], f"Appendix A.1 rows changed since {draft} that no Internet-Draft list item names")
+
+    def test_lists_state_every_keyword_of_a_sentence_new_since_the_draft(self):
+        # A part is named once an item says anything about it, so the two tests above pass while a
+        # requirement added to that part goes unlisted (§5.1.4 was named, and its "MUST NOT emit"
+        # rules were in no item). Each BCP 14 keyword in a sentence the specification did not have
+        # at the commit that made the draft is stated, as that keyword, by an item that names the
+        # sentence's section.
+        draft, before, spec, items = self.draft_then_and_now()
+        unstated = [
+            f"{section} {keyword}: {sentence}" for section, keyword, sentence in new_keywords(before, spec)
+            if not any(names_part(item, section) and keyword in stated_keywords(item) for item in items)
+        ]
+        self.assertEqual(unstated, [], f"BCP 14 keywords in sentences new since {draft} that no item naming the section states")
+
+    def test_items_repeat_what_the_specification_says_and_the_draft_does_not(self):
+        # Read from the paired draft's txt, so this case runs without the history. Each phrase is
+        # in the part of AIP-SPEC.md named with it. While the paired draft lacks the phrase, an
+        # item that names the part carries it; a later draft that carries it ends the difference.
+        spec = check_draft_sync.SPEC.read_text(encoding="utf-8")
+        draft, _ = check_draft_sync.pairing(
+            check_draft_sync.CHANGELOG.read_text(encoding="utf-8"), check_draft_sync.spec_version(spec)
+        )
+        txt = check_draft_sync.ROOT / f"{draft}.txt"
+        if draft is None or not txt.exists():
+            self.skipTest("the draft paired with the specification's version is not built")
+        in_draft = check_draft_sync.draft_text(txt.read_text(encoding="utf-8"))
+        parts = spec_parts(spec, depth=4)
+        items = [" ".join(item.split()) for item in change_items(check_draft_sync.NOTES.read_text(encoding="utf-8"))]
+        for part, phrase in SAID_ONLY_HERE:
+            with self.subTest(part=part, phrase=phrase):
+                self.assertIn(phrase, " ".join(parts.get(part, "").split()), f"{part} of AIP-SPEC.md no longer says this")
+                if phrase in in_draft:
+                    continue
+                stating = [item for item in items if names_part(item, part) and phrase in item]
+                self.assertTrue(stating, f"no Internet-Draft list item that names {part} carries {phrase!r}")
 
 
 COUNTERPART_README = (
@@ -1229,7 +1349,7 @@ class SectionsWithoutCounterpart(unittest.TestCase):
 
 
 class MissingDraftHistory(unittest.TestCase):
-    """The two cases above read the history: without it they skip, and in CI they fail instead."""
+    """The three cases above read the history: without it they skip, and in CI they fail instead."""
 
     # How the history can be missing where git is installed: a shallow clone, git exiting non-zero
     # (as in a tree exported with git archive, outside any checkout), or no commit that changed the
