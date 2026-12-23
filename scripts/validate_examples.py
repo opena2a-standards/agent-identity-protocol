@@ -10,10 +10,11 @@ For each entry: find the heading line in the file, take the first fenced
 ```json block after it, parse it, and validate it against the schema.
 Also metaschema-checks every schemas/*.schema.json, and runs
 scripts/check_first_use.py (the first use of AIM in the spec and in the
-repository documents is expanded) and scripts/check_draft_sync.py (the draft
+repository documents is expanded), scripts/check_draft_sync.py (the draft
 paired with the spec version carries its wire terms, and
 docs/specification-notes.md discloses that pairing and the current datatracker
-revision).
+revision) and scripts/check_local_identity.py (a section that shows
+`opena2a-cli identity create` says the key it writes is not encrypted at rest).
 
 Formats (date-time, uuid) are treated as annotations, not assertions, matching
 library defaults across implementations; structural keywords (type, enum,
@@ -35,6 +36,7 @@ if SCRIPTS not in sys.path:
 
 import check_draft_sync
 import check_first_use
+import check_local_identity
 
 try:
     from jsonschema import Draft202012Validator
@@ -108,6 +110,7 @@ def main() -> int:
 
     failures += check_first_use.check(check_first_use.FILES)
     failures += check_draft_sync.check()
+    failures += check_local_identity.check()
 
     if failures:
         print(f"\n{failures} failure(s)")
