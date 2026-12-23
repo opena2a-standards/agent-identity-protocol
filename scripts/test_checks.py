@@ -92,7 +92,7 @@ def problems(readme: str, log: str) -> list[str]:
 
 
 class PairingParagraph(unittest.TestCase):
-    def test_pending_pairing_before_first_heading_passes(self):
+    def test_pending_pairing_before_a_heading(self):
         self.assertEqual(problems(PENDING_README, changelog(before_added=PENDING_PAIRING)), [])
 
     def test_pending_pairing_under_a_heading_passes(self):
@@ -1752,7 +1752,7 @@ class UnreleasedRequirementChanges(unittest.TestCase):
         )
         self.assertEqual(unreleased_entries("# Changelog\n\n## [1.2.0-draft] - 2026-10-06\n\n- An entry.\n"), {})
 
-    def test_token_lifetime_change_is_filed_under_changed(self):
+    def test_token_lifetime_change_is_under_changed(self):
         # §5.4 replaces a fixed token lifetime with a maximum. That changes a requirement, as the
         # §3.1 entry does, so the entry is filed under Changed with it and not under Fixed.
         opening = "`AIP-SPEC.md` §5.4 says a JWT access token's lifetime SHOULD NOT exceed 2 hours"
