@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install validator dependency
-        run: python3 -m pip install "jsonschema>=4.21"
+        run: python3 -m pip install --require-hashes -r requirements.txt
 
       - name: Validate schemas and mapped spec examples
         run: python3 scripts/validate_examples.py

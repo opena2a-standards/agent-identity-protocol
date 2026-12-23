@@ -176,6 +176,9 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
 - `README.md` is shorter: its Use cases section moved, as written, to `docs/use-cases.md`, which
   now holds both use cases whole, and the README links that page from its Documentation list.
   The tests that read the use cases read them on that page and assert the same text.
+- CI installs `jsonschema` from `requirements.txt`, which pins it and each package it depends on by
+  version and sha256, with `python3 -m pip install --require-hashes -r requirements.txt`. It
+  installed `jsonschema>=4.21` before, so each run took the newest release.
 
 ### Fixed
 
