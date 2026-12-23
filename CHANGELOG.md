@@ -176,6 +176,9 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
 - `README.md` is shorter: its Use cases section moved, as written, to `docs/use-cases.md`, which
   now holds both use cases whole, and the README links that page from its Documentation list.
   The tests that read the use cases read them on that page and assert the same text.
+- The `README.md` Reference Implementation section says what the Appendix A.1 hybrid signing row
+  says: the reference implementation signs no ATC, and its issuance route asks the Registry to
+  sign the credential.
 
 ### Fixed
 

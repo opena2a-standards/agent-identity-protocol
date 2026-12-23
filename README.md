@@ -91,6 +91,8 @@ Other independent specifications also use "AIP" for "Agent Identity Protocol". [
 
 The [OpenA2A AIM Platform](https://github.com/opena2a-org/agent-identity-management) is the reference implementation and targets AIP Level 2. It does not serve the Section 5.1 challenge-response exchange yet, which Level 2 requires, so the Level 2 its discovery document declares is not a level it meets ([AIP-SPEC.md Section 10.1](AIP-SPEC.md#101-well-known-endpoint)); [AIP-SPEC.md Appendix A.1](AIP-SPEC.md#a1-spec-sections-currently-implemented-by-aim) lists the status of each section.
 
+The hybrid signing row of Appendix A.1 says the reference implementation signs no ATC: its issuance route asks the Registry to sign the credential.
+
 ## Documentation
 
 - [docs/specification-notes.md](docs/specification-notes.md) — the Internet-Draft revision paired with the specification, where the two differ, and the reference provider's endpoints
