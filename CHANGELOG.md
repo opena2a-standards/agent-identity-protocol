@@ -182,6 +182,27 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
 
 ### Fixed
 
+- The lists under the Internet-Draft paragraph of `docs/specification-notes.md` state the changes
+  to `AIP-SPEC.md` since `draft-fane-opena2a-aip-04` that they left out, found by reading them
+  against every hunk of `git diff -U0 6d374c8 -- AIP-SPEC.md`; the paragraph now says the lists
+  were read that way on 2026-12-23. The items on a requirement now say that §3.1 lets an identity
+  provider assign its own identifier with MAY and has a verifier treat an agent ID as an opaque
+  string, that §5.1.4 says an identity provider MUST NOT emit a challenge body, and an agent MUST
+  NOT emit a response body, that its rules reject, how §5.1.4 narrows the RFC 3339 date-time form
+  and compares names, echoes and `issuerDid`, and that §5.1.3 resolves the key for the challenge
+  body's `agentDid` with MUST. The informative items gain one on §5.1.5, which names two more
+  fixture cases than Section 6.1.5 of the draft, so that list counts eleven, and say that the
+  naming note links `docs/naming-and-prior-art.md`, that §3.1 and §3.3 show the public key of the
+  `challenge-response-valid` fixture and each say what the text dated 2026-10-06 specified, that
+  the §10.1 note says the reference provider's document carried no `publicKey`, that the §6.1
+  example names the unmeasured factors, and what §11.4 says about where the pipeline step stores
+  the identity. The version stays 1.2.0-draft and `AIP-SPEC.md` is not changed.
+  `scripts/test_checks.py` gains two cases. One reads the specification as of the commit that made
+  the paired draft and fails when a BCP 14 keyword in a sentence new since then is stated by no
+  item that names the sentence's section; a part was counted as named once an item said anything
+  about it, so a requirement added to a named part could go unlisted. The other reads the paired
+  draft's txt, so it runs without the history, and fails when no item naming the part repeats a
+  phrase that part of the specification carries and the draft does not.
 - `AIP-SPEC.md` §11.4 says that `identity create --name deploy-agent --server <url> --api-key <key>`
   registers the identity with the identity provider at `<url>` without a login, the form a
   pipeline that holds an API key would use. The section said that without `opena2a login` the
