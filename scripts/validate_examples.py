@@ -14,8 +14,10 @@ repository documents is expanded), scripts/check_draft_sync.py (the draft
 paired with the spec version carries its wire terms, and
 docs/specification-notes.md discloses that pairing and the current datatracker
 revision), scripts/check_local_identity.py (a section that shows
-`opena2a-cli identity create` says the key it writes is not encrypted at rest)
-and scripts/check_discovery_level.py (Section 10.1 says when a provider may
+`opena2a-cli identity create` says the key it writes is not encrypted at rest,
+and one that names `opena2a login` says the command registers the identity
+with `--server` and `--api-key` without a login) and
+scripts/check_discovery_level.py (Section 10.1 says when a provider may
 declare Level 2, and a section that shows a discovery document declaring a
 level it does not support says so).
 
