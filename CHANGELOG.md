@@ -179,6 +179,20 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
 
 ### Fixed
 
+- `AIP-SPEC.md` §11.4 says that `identity create --name deploy-agent --server <url> --api-key <key>`
+  registers the identity with the identity provider at `<url>` without a login, the form a
+  pipeline that holds an API key would use. The section said that without `opena2a login` the
+  identity is not registered with an identity provider, which reads as if a login were the only
+  way to register one. `opena2a-cli` 0.10.13 registers the identity when `identity create` is
+  given `--server` and `--api-key` and no login is stored: it sends the name and the key to the
+  provider's `/api/v1/public/agents/register`. The section now says the step as shown is not
+  registered because it has no `--server` option and no login, and that in either form the
+  private key stored on the runner is not encrypted at rest.
+  `scripts/check_local_identity.py`, run by `scripts/validate_examples.py`, fails when a section
+  of the specification, the README or a page under `docs/` shows the command in a fenced block
+  and names `opena2a login` without that form of the command and the statement that it registers
+  the identity without a login, and it reads six made-up sections first, three with the fault
+  and three without, so the rule is applied with a function that sees the fault.
 - `README.md` Quick Start and `AIP-SPEC.md` §11.4 say, where each shows
   `opena2a-cli identity create`, how the CLI stores the identity it creates. `opena2a-cli`
   0.10.13 writes the private key to `identity.json` in plain base64 under file mode 0600, so the
