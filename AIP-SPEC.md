@@ -6,7 +6,7 @@
 **Authors:** OpenA2A
 **Date:** October 2026 (first published March 2026)
 
-> **Version note.** This text is 1.2.0-draft, dated 2026-10-06, with later changes that no dated version carries yet. [CHANGELOG.md](./CHANGELOG.md) lists them under Unreleased, and those to §3.1, §3.3, §5.1.3, §5.1.4 and §5.4 change a requirement. `draft-fane-opena2a-aip-04` pairs with 1.2.0-draft as dated; [docs/specification-notes.md](./docs/specification-notes.md#internet-draft) lists where this text differs from that draft.
+> **Version note.** This text is 1.2.0-draft, dated 2026-10-06, with later changes that no dated version carries yet. [CHANGELOG.md](./CHANGELOG.md) lists them under Unreleased, and those to §3.1, §3.3, §5.1.3, §5.1.4, §5.4 and §10.1 change a requirement. `draft-fane-opena2a-aip-04` pairs with 1.2.0-draft as dated; [docs/specification-notes.md](./docs/specification-notes.md#internet-draft) lists where this text differs from that draft.
 
 > **Naming note.** As of 2026-09-30, at least three other Internet-Drafts use the abbreviation "AIP" for an agent identity protocol: draft-aip-agent-identity-protocol-00 (James Cao (Montcao) and Carlos Eduardo Arango Gutierrez (NVIDIA), first published 2026-03-16, expired 2026-09-17), draft-singla-agent-identity-protocol (Singla, first published 2026-04-16, active) and draft-prakash-aip (revision 01, 2026-08-19, active). When referenced outside this document, use the fully qualified name "OpenA2A AIP". The bare "AIP" is retained within this specification where context is unambiguous. See [docs/naming-and-prior-art.md](./docs/naming-and-prior-art.md) for the prior-art list and OpenA2A's position on the collision.
 
@@ -950,7 +950,15 @@ GET /.well-known/aip
 
 `providerDid` is the provider's `did:web` self-identifier (§3.2). The `didResolve` endpoint answers for the identifiers the provider issued, including deprecated aliases during their migration window; the same DID Document is also published at the `did:web` path derived from the identifier.
 
-The sample shows the target form, not the reference provider's current document. On 2026-10-11 `https://aim.opena2a.org/.well-known/aip` reported `providerDid` as `did:aip:provider_opena2a` and carried no `publicKey`; check the current state with `curl https://aim.opena2a.org/.well-known/aip`.
+**Declared conformance level.** `conformanceLevel` is the highest level of Section 2 whose requirements the provider meets at the host that serves the document. The document is not signed, so the member is the provider's own claim: a relying party MUST NOT treat it as evidence that the provider meets that level, and before it relies on Level 2 it resolves `providerDid` and completes a Section 5.1 exchange with the provider itself. A provider MUST NOT declare `conformanceLevel` 2 or higher unless all three of the following hold:
+
+1. **Provider identity.** `providerDid` is a `did:web` identifier that names the host serving the document, its DID Document resolves at `https://<provider-host>/.well-known/did.json` (§3.2), and that DID Document holds the key the discovery document gives under `publicKey`.
+2. **Deployed endpoints.** The provider serves every endpoint the document lists. For `challenge` and `verify` that is the Section 5.1 exchange: the provider issues a challenge body (§5.1.1), and a response body (§5.1.2) is verified by the checks of §5.1.4.
+3. **A complete authenticated challenge.** The Section 5.1 exchange has been completed against the deployed provider, from the request for a challenge to an accepted response, for a partner identity: an agent registered by a party other than the provider, with a key pair that party generated and a private key the provider never held. The partner identity is isolated: it is registered for this exchange alone, in an organization that holds no other party's agents. Each request to the provider in the exchange is authenticated as Section 5.4 specifies, and the party that verifies the response takes the agent's key from the resolved DID Document (§5.1.4, check 2), not from a copy the provider supplies with the response.
+
+A provider that does not meet all three declares `conformanceLevel` 1, whatever level it targets, and raises the value once it meets them. A provider that declares 3 meets the Level 3 requirements of Section 2 as well.
+
+The sample shows the target form, not the reference provider's current document. On 2026-10-11 `https://aim.opena2a.org/.well-known/aip` reported `providerDid` as `did:aip:provider_opena2a` and carried no `publicKey`; check the current state with `curl https://aim.opena2a.org/.well-known/aip`. The capture of that document taken on 2026-10-16 ([docs/captures/discovery.txt](./docs/captures/discovery.txt)) declares `conformanceLevel` 2. The reference provider targets Level 2 and, by the rule above, does not meet Level 2: that `providerDid` is not a `did:web` identifier, the `did.json` route is not implemented (§3.2, reference implementation status), and the Section 5.1 exchange is not served (Appendix A.1), so no exchange with a partner identity can have been completed. Until all three conditions hold, the value this section allows the reference provider is 1. The document it serves is set in the reference implementation, not in this text.
 
 ---
 
@@ -1077,7 +1085,7 @@ Trust scores MUST be computed server-side. Agents MUST NOT be able to self-repor
 
 ## Appendix A: Reference Implementation
 
-The OpenA2A AIM platform (`github.com/opena2a-org/agent-identity-management`) is the reference implementation and targets Conformance Level 2. It does not meet Level 2 yet: challenge-response verification (Section 5) is a Level 2 requirement, and A.1 below marks it Partial because the Section 5.1 exchange is not served.
+The OpenA2A AIM platform (`github.com/opena2a-org/agent-identity-management`) is the reference implementation and targets Conformance Level 2. It does not meet Level 2 yet: challenge-response verification (Section 5) is a Level 2 requirement, and A.1 below marks it Partial because the Section 5.1 exchange is not served. Its discovery document declared `conformanceLevel` 2 when captured on 2026-10-16, which Section 10.1 does not allow until the three conditions of that section hold.
 
 | Component | Implementation |
 |-----------|---------------|

@@ -13,8 +13,11 @@ scripts/check_first_use.py (the first use of AIM in the spec and in the
 repository documents is expanded), scripts/check_draft_sync.py (the draft
 paired with the spec version carries its wire terms, and
 docs/specification-notes.md discloses that pairing and the current datatracker
-revision) and scripts/check_local_identity.py (a section that shows
-`opena2a-cli identity create` says the key it writes is not encrypted at rest).
+revision), scripts/check_local_identity.py (a section that shows
+`opena2a-cli identity create` says the key it writes is not encrypted at rest)
+and scripts/check_discovery_level.py (Section 10.1 says when a provider may
+declare Level 2, and a section that shows a discovery document declaring a
+level it does not support says so).
 
 Formats (date-time, uuid) are treated as annotations, not assertions, matching
 library defaults across implementations; structural keywords (type, enum,
@@ -34,6 +37,7 @@ SCRIPTS = str(pathlib.Path(__file__).resolve().parent)
 if SCRIPTS not in sys.path:
     sys.path.insert(0, SCRIPTS)
 
+import check_discovery_level
 import check_draft_sync
 import check_first_use
 import check_local_identity
@@ -111,6 +115,7 @@ def main() -> int:
     failures += check_first_use.check(check_first_use.FILES)
     failures += check_draft_sync.check()
     failures += check_local_identity.check()
+    failures += check_discovery_level.check()
 
     if failures:
         print(f"\n{failures} failure(s)")

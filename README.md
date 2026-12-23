@@ -59,6 +59,8 @@ What `curl https://aim.opena2a.org/.well-known/aip` prints, with line breaks add
 
 That is the provider's document on the date in [its capture record](docs/captures/discovery.json), and the provider can change it. [AIP-SPEC.md Section 10.1](AIP-SPEC.md#101-well-known-endpoint) shows the target form, and [Reference Implementation](#reference-implementation) says what the reference implementation does not serve yet.
 
+The `conformanceLevel` in that document is the provider's own claim, and the document does not support it. [AIP-SPEC.md Section 10.1](AIP-SPEC.md#101-well-known-endpoint) lets a provider declare Level 2 only with a `did:web` `providerDid` whose DID Document resolves and holds the document's `publicKey`, with every listed endpoint served, and after a complete authenticated Section 5.1 challenge with an isolated partner identity. This document gives a `did:aip` `providerDid` and no `publicKey`, and the provider does not serve the Section 5.1 exchange, so the provider does not meet Level 2; until it does, Section 10.1 has it declare 1.
+
 To resolve a registered agent's DID document, and for what the provider's endpoints answered when last measured, see [docs/specification-notes.md](docs/specification-notes.md#reference-provider).
 
 ## Who this is for
@@ -87,7 +89,7 @@ Other independent specifications also use "AIP" for "Agent Identity Protocol". [
 
 ## Reference Implementation
 
-The [OpenA2A AIM Platform](https://github.com/opena2a-org/agent-identity-management) is the reference implementation and targets AIP Level 2. It does not serve the Section 5.1 challenge-response exchange yet, which Level 2 requires; [AIP-SPEC.md Appendix A.1](AIP-SPEC.md#a1-spec-sections-currently-implemented-by-aim) lists the status of each section.
+The [OpenA2A AIM Platform](https://github.com/opena2a-org/agent-identity-management) is the reference implementation and targets AIP Level 2. It does not serve the Section 5.1 challenge-response exchange yet, which Level 2 requires, so the Level 2 its discovery document declares is not a level it meets ([AIP-SPEC.md Section 10.1](AIP-SPEC.md#101-well-known-endpoint)); [AIP-SPEC.md Appendix A.1](AIP-SPEC.md#a1-spec-sections-currently-implemented-by-aim) lists the status of each section.
 
 ## Documentation
 

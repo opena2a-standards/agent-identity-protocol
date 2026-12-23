@@ -101,7 +101,7 @@ curl -s https://aim.opena2a.org/.well-known/aip | jq .conformanceLevel
 # 2
 ```
 
-[Appendix A.1](../AIP-SPEC.md#a1-spec-sections-currently-implemented-by-aim) (`AIP-SPEC.md:1063`) records that the same provider does not serve the Section 5.1 challenge-response exchange, which Level 2 requires. The fixtures show what a conforming verifier refuses: a response signed with another agent's key, and a challenge from an issuer the verifier does not trust. From `aip-conformance/verifiers/go` in the clone made under [A browser agent acts for someone you cannot see](#a-browser-agent-acts-for-someone-you-cannot-see):
+[Appendix A.1](../AIP-SPEC.md#a1-spec-sections-currently-implemented-by-aim) (`AIP-SPEC.md:1063`) records that the same provider does not serve the Section 5.1 challenge-response exchange, which Level 2 requires. [Section 10.1](../AIP-SPEC.md#101-well-known-endpoint) lets a provider declare Level 2 only with a `did:web` `providerDid` whose DID Document resolves, every listed endpoint served and a complete authenticated Section 5.1 challenge with an isolated partner identity, so by that rule this provider declares a level it does not meet, and a relying party does not take the declared level as evidence. The fixtures show what a conforming verifier refuses: a response signed with another agent's key, and a challenge from an issuer the verifier does not trust. From `aip-conformance/verifiers/go` in the clone made under [A browser agent acts for someone you cannot see](#a-browser-agent-acts-for-someone-you-cannot-see):
 
 ```sh
 go run . ../../fixtures/challenge-response-other-agent-key.json ../../fixtures/challenge-response-untrusted-issuer.json
