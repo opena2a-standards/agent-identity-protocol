@@ -36,6 +36,32 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
 
 ### Changed
 
+- `AIP-SPEC.md` §10.1 says when a provider may declare a conformance level in its discovery
+  document. A provider MUST NOT declare `conformanceLevel` 2 or higher unless three conditions
+  hold: its `providerDid` is a `did:web` identifier that names the host serving the document,
+  with a DID Document that resolves at `/.well-known/did.json` and holds the document's
+  `publicKey`; it serves every endpoint the document lists, the Section 5.1 exchange behind
+  `challenge` and `verify` included; and a complete authenticated Section 5.1 challenge has been
+  made against the deployed provider with an isolated partner identity, an agent another party
+  registered for that exchange alone and whose private key the provider never held. A provider
+  short of those declares 1, and a relying party MUST NOT treat the declared level as evidence.
+  Before this change the section set no condition on the value, and the reference provider's
+  document, shown in the README Quick Start as captured on 2026-10-16, declares Level 2 with
+  `providerDid` `did:aip:provider_opena2a`, no `publicKey` and a challenge endpoint the provider
+  does not serve. The §10.1 note on its sample, Appendix A, the README Quick Start and
+  Reference Implementation sections, `docs/use-cases.md` and the `/.well-known/aip` row of
+  `GAP-ANALYSIS.md` now say that the declared level is the provider's own claim and that the
+  provider does not meet Level 2, and the version note and `docs/specification-notes.md` name
+  §10.1 among the changed requirements; `draft-fane-opena2a-aip-04`, as submitted, sets no
+  condition on the value. `scripts/check_discovery_level.py`, run by
+  `scripts/validate_examples.py`, fails when §10.1 lacks a part of the rule, when the §10.1
+  sample declares a level it does not support, or when a section of the specification, the
+  README or a page under `docs/` shows a discovery document that declares Level 2 without a
+  `did:web` `providerDid`, a `publicKey` or the `challenge` and `verify` endpoints and does not
+  say that the provider does not meet that level; it carries made-up documents of both kinds
+  and calls no provider. The reference provider is not in this repository: the level its
+  document declares, the `did.json` route and the Section 5.1 routes are changes to
+  `opena2a-org/agent-identity-management` and its deployment.
 - `AIP-SPEC.md` §3.1 defines the agent ID as `aim_` followed by the base64url encoding (RFC 4648
   Section 5) of the first 12 bytes of the public key, 16 characters, the form
   `opena2a-cli identity create` prints and writes to identity files. It previously gave `aim_`
