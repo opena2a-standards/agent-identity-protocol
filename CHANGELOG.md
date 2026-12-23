@@ -153,6 +153,23 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
 
 ### Fixed
 
+- `README.md` Quick Start and `AIP-SPEC.md` §11.4 say, where each shows
+  `opena2a-cli identity create`, how the CLI stores the identity it creates. `opena2a-cli`
+  0.10.13 writes the private key to `identity.json` in plain base64 under file mode 0600, so the
+  key is not encrypted at rest as §3.3 and §12.1 require, and it keeps one identity per home
+  directory, so a run with a different `--name` returns the existing identity with a notice and
+  exit code 0. Both passages now say so and tell the reader to treat the identity as a
+  throwaway: an empty temporary home directory for each agent name in the Quick Start, a runner
+  whose home directory is discarded with the job in §11.4. Neither said either before, so a
+  reader who followed the Quick Start kept an unencrypted key in their own home directory. The
+  §3.3 reference implementation status note gains the different `--name` case, which it did not
+  name, and says an identity the CLI creates is a throwaway until the CLI encrypts the key and
+  keeps and selects an identity by its agent's name. The requirements of §3.3 and §12.1 are
+  unchanged. `scripts/check_local_identity.py`, run by `scripts/validate_examples.py`, fails
+  when a section of the specification, the README or a page under `docs/` shows the command in
+  a fenced block without those three statements, or when the §3.3 status note lacks one of the
+  differences it names. The CLI is not in this repository: encrypting the stored key and one
+  identity file per agent name are changes to `opena2a-cli` and `@opena2a/aim-core`.
 - `docs/use-cases.md` gives the Section 5.1 transcripts of the browser agent use case at
   aip-conformance commit `52ba849`, the commit its "Why you can check this yourself" paragraph
   states the fixture counts at: 14 transcripts, of which one is accepted and 13 are rejected,

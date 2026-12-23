@@ -27,6 +27,8 @@ Identity created
 
 Your agent ID and public key will differ, and Stored in names `.opena2a/aim-core` in your own home directory, where the command writes the identity. A repeat run in the same home directory prints "Identity already exists" and the same agent ID.
 
+This identity is for a demo. `opena2a-cli` 0.10.13 writes the private key to `identity.json` in that directory in plain base64, under file mode 0600 and nothing more: the key is not encrypted at rest, which [AIP-SPEC.md Section 3.3](AIP-SPEC.md#33-identity-file-format) and [Section 12.1](AIP-SPEC.md#121-key-storage) require. It keeps one identity per home directory, so a run with a different `--name` there returns the existing identity, with a notice and exit code 0, and creates no second one. Treat the identity as a throwaway: run the command with `HOME` set to an empty temporary directory, one for each agent name, and delete that directory when the demo ends. The Section 3.3 status note says what the CLI has to do before an identity it creates can be kept.
+
 ```bash
 # Discover an identity provider
 curl https://aim.opena2a.org/.well-known/aip
