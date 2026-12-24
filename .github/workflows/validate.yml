@@ -13,9 +13,9 @@ jobs:
     name: schemas + spec examples
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
@@ -27,3 +27,9 @@ jobs:
 
       - name: Generated registries match the marked definition tables
         run: python3 scripts/gen_registries.py --check
+
+      - name: Tests of the check scripts
+        run: python3 scripts/test_checks.py
+
+      - name: Regression tests
+        run: python3 -m unittest discover -s tests
