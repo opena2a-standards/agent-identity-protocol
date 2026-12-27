@@ -473,17 +473,43 @@ class ImplementationStatusTrustScoring(unittest.TestCase):
         self.assertIn("does not implement the unscored state", status)
         self.assertIn("`algorithmVersion`", status)
 
+    def test_section_6_1_names_each_version_2_field_the_reference_calculator_lacks(self) -> None:
+        # The paragraphs named the unscored state, `algorithmVersion` and `scoreStatus` and left
+        # out `includedWeight`, the third field version 2 adds.
+        for prefix in ("**Reference implementation.**", "**Composition implementation status (reference implementation,"):
+            paragraph = self.line(check_draft_sync.SPEC, prefix)
+            for field in ("`algorithmVersion`", "`scoreStatus`", "`includedWeight`"):
+                with self.subTest(paragraph=prefix, field=field):
+                    self.assertIn(field, paragraph)
+        paragraph = self.line(check_draft_sync.SPEC, "**Reference implementation.**")
+        self.assertIn("unscored state", paragraph)
+        for implemented in ("the factor set", "the weights", "exclusion with redistribution", "the anti-gaming ceiling"):
+            with self.subTest(implemented=implemented):
+                self.assertIn(implemented, paragraph)
+
+    def test_section_5_3_says_an_agent_with_no_verification_events_is_unscored(self) -> None:
+        spec = check_draft_sync.SPEC.read_text(encoding="utf-8")
+        section = spec.split("### 5.3 Verification Events\n", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("is unscored", section)
+        note = next((line for line in section.splitlines() if line.startswith("> **Reference implementation status (")), "")
+        self.assertIn("does not implement the unscored state", note)
+        self.assertIn("a number", note)
+
     def test_row_is_partial_and_names_the_unscored_state(self) -> None:
         row = self.line(check_draft_sync.SPEC, "| §6 Trust Scoring (9-factor) |")
         _, status, note = [cell.strip() for cell in row.strip().strip("|").split("|")]
         self.assertEqual(status, "Partial")
         self.assertIn("algorithm version 1", note)
         self.assertIn("unscored state", note)
+        for field in ("`algorithmVersion`", "`scoreStatus`", "`includedWeight`"):
+            with self.subTest(field=field):
+                self.assertIn(field, note)
 
     def test_gap_analysis_tracks_the_unscored_state(self) -> None:
         row = self.line(ROOT / "GAP-ANALYSIS.md", "| Unscored state and algorithm version (spec §6.1")
         _, status, _ = [cell.strip() for cell in row.strip().strip("|").split("|")]
         self.assertTrue(status.startswith("NOT IMPLEMENTED"), status)
+        self.assertIn("`includedWeight`", status)
 
 
 # `opena2a-cli identity` subcommands and the options each accepts, as of opena2a-cli 0.10.13.

@@ -182,6 +182,24 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
 
 ### Fixed
 
+- `AIP-SPEC.md` §6.1 and its Appendix A.1 row for "§6 Trust Scoring (9-factor)" name everything
+  of algorithm version 2 that the reference calculator does not implement: the unscored state
+  (`score` `null` when `includedWeight` is below 0.50) and the `algorithmVersion`, `scoreStatus`
+  and `includedWeight` fields. They had named the unscored state, `algorithmVersion` and
+  `scoreStatus`, and not `includedWeight`. What they say is implemented is unchanged: the nine
+  factors, the weights, exclusion with redistribution and the anti-gaming ceiling. The §6.1
+  composition implementation status paragraph also says that this revision records the gap and
+  does not change the calculator, and that building the unscored state and the three fields, and
+  running the conformance suite's trust-score fixtures in the reference implementation's
+  tests, is work for the reference implementation's repository,
+  `opena2a-org/agent-identity-management`. §5.3 now says that verification events are the data
+  for the verification status, uptime and action success rate factors (55 of the 100 points of
+  weight), so that an agent with no verification events has an `includedWeight` of at most 0.45
+  and is unscored, and carries a reference implementation status note: the reference
+  implementation gives that agent a number. No requirement changes. The `GAP-ANALYSIS.md` row
+  for the unscored state names `includedWeight` too, and the items on §6.1 and on the Appendix
+  A.1 row under the Internet-Draft paragraph of `docs/specification-notes.md` follow, the first
+  now naming §5.3. `tests/test_check_scripts.py` checks each of these statements.
 - The lists under the Internet-Draft paragraph of `docs/specification-notes.md` state the changes
   to `AIP-SPEC.md` since `draft-fane-opena2a-aip-04` that they left out, found by reading them
   against every hunk of `git diff -U0 6d374c8 -- AIP-SPEC.md`; the paragraph now says the lists
