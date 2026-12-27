@@ -48,7 +48,7 @@ A.1 differ, Appendix A.1 is the current record.
 | Spec Requirement | Implementation Status | File |
 |-----------------|----------------------|------|
 | 9-factor algorithm (spec §6.1) | 9 of 9 factors implemented (*updated 2026-10*; §6.1 exclusion + anti-gaming cap implemented; compliance and feedback are excluded for an agent with no such data) | `trust_calculator.go` |
-| Unscored state and algorithm version (spec §6.1, since 1.2.0-draft) | NOT IMPLEMENTED (*updated 2026-10*): a composite is published for every agent, including one with no verification events; no `algorithmVersion` or `scoreStatus` | `trust_calculator.go`, `domain/trust_score.go` |
+| Unscored state and algorithm version (spec §6.1, since 1.2.0-draft) | NOT IMPLEMENTED (*updated 2026-10*): a composite is published for every agent, including one with no verification events; no `algorithmVersion`, `scoreStatus` or `includedWeight` | `trust_calculator.go`, `domain/trust_score.go` |
 | Verification factor (25%) | Complete | `trust_calculator.go` |
 | Uptime factor (15%) | Complete | `trust_calculator.go` |
 | Success rate factor (15%) | Complete | `trust_calculator.go` |
